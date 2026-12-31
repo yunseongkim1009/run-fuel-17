@@ -1,0 +1,18 @@
+{
+  "name": "17-Week Run & Fuel",
+  "short_name": "Run & Fuel",
+  "description": "Daily 17-week running and nutrition tracker starting Jan 1, 2027.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101114",
+  "theme_color": "#14181F",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

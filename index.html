@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>17-Week Run & Fuel</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --text: #111214;
+    --quiet: #666B73;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #16A34A;
+    --amber: #D97706;
+    --red: #DC2626;
+    --radius-card: 20px;
+    --radius-part: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B0B5C0;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #22C55E;
+      --amber: #F59E0B;
+      --red: #EF4444;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px 0;
+  }
+  .app-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .date-sub {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #0284C7 100%);
+    border-radius: var(--radius-card);
+    padding: 20px;
+    color: #FFFFFF;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hero-main {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hero-num {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .hero-unit {
+    font-size: 20px;
+    font-weight: 500;
+    color: rgb(255 255 255 / .72);
+    margin-left: 4px;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: rgb(255 255 255 / .72);
+    margin-top: 4px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hstat {
+    background: rgb(255 255 255 / .12);
+    border-radius: var(--radius-part);
+    padding: 10px 12px;
+  }
+  .hstat-val {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .hstat-lbl {
+    font-size: 12px;
+    color: rgb(255 255 255 / .72);
+    margin-top: 2px;
+  }
+  .bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .22);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #FFFFFF;
+    transition: width 200ms ease-out;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    background: var(--card);
+    padding: 6px;
+    border-radius: 999px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 160ms ease-out, color 160ms ease-out;
+  }
+  .tab-btn:active { transform: scale(.97); }
+  .tab-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .icon-btn {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(.95); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+  .week-title-box {
+    text-align: center;
+    min-width: 0;
+  }
+  .week-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .week-range {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .glyph {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+  .day-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .day-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px;
+    border-radius: var(--radius-part);
+    transition: background 140ms ease-out;
+  }
+  .day-row.today {
+    background: var(--fill);
+  }
+  .check-btn {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    margin: 8px;
+    border-radius: 8px;
+    border: 1.5px solid var(--quiet);
+    background: transparent;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--on-key);
+    transition: transform 120ms ease-out, background 140ms ease-out, border-color 140ms ease-out;
+  }
+  .check-btn:active { transform: scale(.92); }
+  .check-btn.done {
+    background: var(--key);
+    border-color: var(--key);
+  }
+  .check-hit {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .day-info {
+    min-width: 0;
+    cursor: pointer;
+  }
+  .day-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .day-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .day-date {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+  }
+  .tag.hard { color: var(--amber); }
+  .tag.long { color: var(--green); }
+  .tag.today-tag {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .day-desc {
+    font-size: 13px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .km-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .km-input {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    width: 56px;
+    min-height: 40px;
+    border-radius: 10px;
+    text-align: center;
+    padding: 4px;
+  }
+  .day-row.today .km-input {
+    background: var(--card);
+  }
+  .km-input:focus {
+    outline: 2px solid var(--key);
+    outline-offset: 0;
+  }
+  .km-unit {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .food-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .food-date-input {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: var(--radius-part);
+    min-height: 44px;
+  }
+  .food-date-input:focus {
+    outline: 2px solid var(--key);
+  }
+  .food-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 4px 6px;
+    border-radius: var(--radius-part);
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .food-row:active { transform: scale(.985); }
+  .food-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .food-sub {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .food-score {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .chart {
+    display: grid;
+    grid-template-columns: repeat(17, minmax(0, 1fr));
+    align-items: end;
+    gap: 4px;
+    height: 160px;
+    padding-top: 12px;
+  }
+  .chart-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+    cursor: pointer;
+  }
+  .chart-track {
+    width: 100%;
+    max-width: 22px;
+    height: 124px;
+    background: var(--fill);
+    border-radius: 6px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .chart-fill {
+    width: 100%;
+    background: var(--key);
+    border-radius: 6px;
+    transition: height 200ms ease-out;
+  }
+  .chart-lbl {
+    font-size: 11px;
+    color: var(--quiet);
+  }
+  .chart-col.selected .chart-lbl {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .phase-item {
+    background: var(--fill);
+    border-radius: var(--radius-part);
+    padding: 12px;
+  }
+  .phase-name {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .phase-val {
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .phase-desc {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .note-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .hidden { display: none !important; }
+</style>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="theme-color" content="#14181F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Run & Fuel">
+</head>
+<body>
+<div class="wrap">
+  <div class="top-row">
+    <div>
+      <h1 class="app-title">17-Week Run &amp; Fuel</h1>
+      <div class="date-sub" id="todayLabel">Starts Fri, Jan 1, 2027</div>
+    </div>
+    <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="12" fill="url(#b)"/><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><text x="20" y="26" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#FFF" text-anchor="middle">17</text></svg>
+  </div>
+
+  <div class="hero">
+    <div class="hero-main">
+      <div>
+        <div class="hero-num"><span id="totalKm">0.0</span><span class="hero-unit">km</span></div>
+        <div class="hero-sub"><span id="totalTargetKm">0</span> km 17-week target · <span id="pctDone">0</span>%</div>
+      </div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-val" id="runsDone">0 / 119</div>
+        <div class="hstat-lbl">Days done</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val" id="streakVal">0 d</div>
+        <div class="hstat-lbl">Run streak</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val" id="weekKmVal">0 / 0</div>
+        <div class="hstat-lbl">This week km</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="runs" type="button">Runs</button>
+    <button class="tab-btn" data-tab="food" type="button">Food</button>
+    <button class="tab-btn" data-tab="overview" type="button">17 Weeks</button>
+  </div>
+
+  <section id="tab-runs" class="card">
+    <div class="week-nav">
+      <button class="icon-btn" id="prevWeek" type="button" aria-label="Previous week">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="week-title-box">
+        <div class="week-title" id="weekTitle">Week 1 · Base Build</div>
+        <div class="week-range" id="weekRange">Jan 1 – Jan 7</div>
+      </div>
+      <button class="icon-btn" id="nextWeek" type="button" aria-label="Next week">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="day-list" id="dayList"></div>
+  </section>
+
+  <section id="tab-food" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <div class="food-header">
+        <div>
+          <h2 class="section-title">Daily Fuel Checklist</h2>
+          <div class="food-score" id="foodScore">0 / 6 checked</div>
+        </div>
+        <input type="date" id="foodDate" class="food-date-input" min="2027-01-01" max="2027-04-29">
+      </div>
+      <div class="day-list" id="foodList"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Simple Daily Rules</h2>
+      <p class="note-text">Keep meals anchored with protein (eggs, chicken, fish, beef, tofu, Greek yogurt) + veggies + smart carbs (rice, oats, sweet potato, fruit). Cut liquid calories and late-night junk — that alone keeps your energy sharp for runs and school without crash dieting.</p>
+    </div>
+  </section>
+
+  <section id="tab-overview" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <h2 class="section-title">Weekly km Progress</h2>
+      <div class="note-text">Tap any week bar to jump straight to it.</div>
+      <div class="chart" id="weekChart"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">4-Month Ramp</h2>
+      <div class="phase-grid">
+        <div class="phase-item">
+          <div class="phase-name">Weeks 1–4</div>
+          <div class="phase-val">23.5–25 km/wk</div>
+          <div class="phase-desc">3–3.5 km runs · 5 km Sat · 2.5–3 km recovery</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-name">Weeks 5–8</div>
+          <div class="phase-val">28–31 km/wk</div>
+          <div class="phase-desc">4–4.5 km runs · 6–7 km Sat · 2.5–3 km recovery</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-name">Weeks 9–12</div>
+          <div class="phase-val">33–35 km/wk</div>
+          <div class="phase-desc">4.5–5 km runs · 8 km Sat · 2.5–3 km recovery</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-name">Weeks 13–17</div>
+          <div class="phase-val">35–40 km/wk</div>
+          <div class="phase-desc">5–6 km runs · 9–10 km Sat · 2.5–3 km recovery</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const START = new Date(2027, 0, 1); // Fri Jan 1, 2027
+  const TOTAL_DAYS = 119; // 17 weeks
+  const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May'];
+
+  const FOOD_ITEMS = [
+    { id: 'protein', title: 'Protein at every meal', sub: 'Eggs, chicken, fish, beef, tofu, Greek yogurt' },
+    { id: 'nosugar', title: 'Zero sugary drinks', sub: 'Water, sparkling water, unsweetened tea' },
+    { id: 'veggies', title: 'Veggies or fruit (2+ servings)', sub: 'Fiber + micronutrients for recovery' },
+    { id: 'water', title: '2.5 L water today', sub: 'Carry a bottle to school & pre-run' },
+    { id: 'nojunk', title: 'No late-night junk snacks', sub: 'Close the kitchen ~2 hrs before bed' },
+    { id: 'sleep', title: '7.5–8+ hrs sleep', sub: 'Recovery + hunger hormones' }
+  ];
+
+  function iso(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  function shortDate(d) {
+    return `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
+  }
+  function addDays(d, n) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    return x;
+  }
+
+  function phaseForWeek(w) {
+    if (w <= 4) return 'Base Build';
+    if (w <= 8) return 'Momentum';
+    if (w <= 12) return 'Strength & Speed';
+    return 'Peak Consistency';
+  }
+
+  function workoutFor(dayObj, weekNum) {
+    const dow = dayObj.getDay();
+    let baseKm, longKm;
+    if (weekNum <= 4) { baseKm = 3.5; longKm = 5; }
+    else if (weekNum <= 8) { baseKm = 4.5; longKm = weekNum <= 6 ? 6 : 7; }
+    else if (weekNum <= 12) { baseKm = 5; longKm = 8; }
+    else { baseKm = weekNum <= 14 ? 5.5 : 6; longKm = weekNum <= 15 ? 9 : 10; }
+
+    if (dow === 1) return { kind: 'run', label: 'Easy Base', badge: '', desc: 'Conversational pace + 4 short strides', target: baseKm };
+    if (dow === 2) return { kind: 'run', label: 'Intervals', badge: 'hard', desc: weekNum <= 4 ? '6×1 min hard / 2 min easy' : weekNum <= 10 ? '8×90 sec hard / 90 sec easy' : '10×2 min hard / 90 sec easy', target: baseKm };
+    if (dow === 3) return { kind: 'run', label: 'Recovery Run', badge: '', desc: 'Super easy pace + 3 min core', target: Math.max(3, Math.round((baseKm - 0.5) * 2) / 2) };
+    if (dow === 4) {
+      const hills = weekNum % 2 === 0;
+      return { kind: 'run', label: hills ? 'Hill Sprints' : 'Tempo Run', badge: 'hard', desc: hills ? '8 min easy, 6–10×30–45s uphill hard' : '8 min easy, 12–20 min steady hard', target: baseKm };
+    }
+    if (dow === 5) return { kind: 'run', label: 'Recovery Walk / Jog', badge: '', desc: 'Easy shakeout walk or slow jog · keeps streak alive', target: 3 };
+    if (dow === 6) return { kind: 'run', label: 'Long Run', badge: 'long', desc: 'Slow steady pace · biggest fat-burn day', target: longKm };
+    return { kind: 'run', label: 'Light Recovery Walk', badge: '', desc: 'Easy casual walk · stretch & sleep 8+ hrs', target: 2.5 };
+  }
+
+  const DAYS = [];
+  let totalTargetKm = 0;
+  let totalRunsCount = 0;
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+    const d = addDays(START, i);
+    const week = Math.floor(i / 7) + 1;
+    const w = workoutFor(d, week);
+    totalTargetKm += w.target;
+    if (w.kind === 'run') totalRunsCount++;
+    DAYS.push({ idx: i, date: d, key: iso(d), week, ...w });
+  }
+
+  function todayIsoInRange() {
+    const now = new Date();
+    const k = iso(now);
+    if (k < '2027-01-01') return '2027-01-01';
+    if (k > '2027-04-29') return '2027-04-29';
+    return k;
+  }
+
+  const activeToday = todayIsoInRange();
+  const todayObj = DAYS.find(x => x.key === activeToday) || DAYS[0];
+
+  let currentWeek = Number(sessionStorage.getItem('rt:week')) || todayObj.week;
+  if (currentWeek < 1 || currentWeek > 17) currentWeek = 1;
+  let currentTab = sessionStorage.getItem('rt:tab') || 'runs';
+  let currentFoodDate = sessionStorage.getItem('rt:foodDate') || activeToday;
+
+  const isDone = (k) => localStorage.getItem('done:' + k) === '1';
+  const getKm = (day) => {
+    const saved = localStorage.getItem('km:' + day.key);
+    if (saved !== null && saved !== '') return parseFloat(saved) || 0;
+    return isDone(day.key) ? day.target : 0;
+  };
+  const foodChecked = (dateKey, fid) => localStorage.getItem(`food:${dateKey}:${fid}`) === '1';
+
+  function computeStats() {
+    let loggedKm = 0;
+    let runsDone = 0;
+    for (const d of DAYS) {
+      if (d.kind === 'run' && isDone(d.key)) {
+        runsDone++;
+        loggedKm += getKm(d);
+      } else if (d.kind !== 'run' && isDone(d.key)) {
+        const extra = parseFloat(localStorage.getItem('km:' + d.key) || '0');
+        if (extra > 0) loggedKm += extra;
+      }
+    }
+    // Current streak of completed days (counting back from latest checked day up to activeToday)
+    let streak = 0;
+    let started = false;
+    for (let i = todayObj.idx; i >= 0; i--) {
+      const d = DAYS[i];
+      if (isDone(d.key)) {
+        streak++;
+        started = true;
+      } else if (!started && i === todayObj.idx) {
+        continue;
+      } else {
+        break;
+      }
+    }
+    const wkDays = DAYS.filter(d => d.week === currentWeek);
+    let wkLogged = 0, wkTarget = 0;
+    for (const d of wkDays) {
+      wkTarget += d.target;
+      if (isDone(d.key)) wkLogged += getKm(d);
+    }
+    return { loggedKm, runsDone, streak, wkLogged, wkTarget };
+  }
+
+  function renderHero() {
+    const s = computeStats();
+    document.getElementById('totalKm').textContent = s.loggedKm.toFixed(1).replace(/\.0$/, '');
+    document.getElementById('totalTargetKm').textContent = Math.round(totalTargetKm);
+    const pct = totalTargetKm ? Math.min(100, Math.round((s.loggedKm / totalTargetKm) * 100)) : 0;
+    document.getElementById('pctDone').textContent = pct;
+    document.getElementById('overallBar').style.width = pct + '%';
+    document.getElementById('runsDone').textContent = `${s.runsDone} / ${totalRunsCount}`;
+    document.getElementById('streakVal').textContent = `${s.streak} d`;
+    const wl = Number(s.wkLogged.toFixed(1));
+    const wt = Number(s.wkTarget.toFixed(1));
+    document.getElementById('weekKmVal').textContent = `${wl} / ${wt}`;
+  }
+
+  function checkSvg() {
+    return '<svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  }
+
+  function renderWeek() {
+    const wkDays = DAYS.filter(d => d.week === currentWeek);
+    document.getElementById('weekTitle').textContent = `Week ${currentWeek} · ${phaseForWeek(currentWeek)}`;
+    document.getElementById('weekRange').textContent = `${shortDate(wkDays[0].date)} – ${shortDate(wkDays[6].date)}`;
+    document.getElementById('prevWeek').disabled = currentWeek <= 1;
+    document.getElementById('nextWeek').disabled = currentWeek >= 17;
+
+    const list = document.getElementById('dayList');
+    list.innerHTML = '';
+    for (const d of wkDays) {
+      const done = isDone(d.key);
+      const row = document.createElement('div');
+      row.className = 'day-row' + (d.key === activeToday ? ' today' : '');
+
+      const hit = document.createElement('button');
+      hit.type = 'button';
+      hit.className = 'check-hit';
+      hit.setAttribute('aria-label', `Mark ${d.label} ${shortDate(d.date)}`);
+      const box = document.createElement('span');
+      box.className = 'check-btn' + (done ? ' done' : '');
+      if (done) box.innerHTML = checkSvg();
+      hit.appendChild(box);
+      hit.addEventListener('click', () => {
+        const next = !isDone(d.key);
+        localStorage.setItem('done:' + d.key, next ? '1' : '0');
+        renderAll();
+      });
+
+      const info = document.createElement('div');
+      info.className = 'day-info';
+      const top = document.createElement('div');
+      top.className = 'day-top';
+      const name = document.createElement('span');
+      name.className = 'day-name';
+      name.textContent = d.label;
+      const dt = document.createElement('span');
+      dt.className = 'day-date';
+      dt.textContent = `${DAY_NAMES[d.date.getDay()]} · ${shortDate(d.date)}`;
+      top.appendChild(name);
+      top.appendChild(dt);
+      if (d.key === activeToday) {
+        const t = document.createElement('span');
+        t.className = 'tag today-tag';
+        t.textContent = 'Today';
+        top.appendChild(t);
+      } else if (d.badge) {
+        const b = document.createElement('span');
+        b.className = 'tag ' + d.badge;
+        b.textContent = d.badge === 'hard' ? 'Hard' : 'Long';
+        top.appendChild(b);
+      }
+      const desc = document.createElement('div');
+      desc.className = 'day-desc';
+      desc.textContent = d.desc;
+      info.appendChild(top);
+      info.appendChild(desc);
+      info.addEventListener('click', () => {
+        const next = !isDone(d.key);
+        localStorage.setItem('done:' + d.key, next ? '1' : '0');
+        renderAll();
+      });
+
+      const kmBox = document.createElement('div');
+      kmBox.className = 'km-box';
+      if (d.kind === 'run') {
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.inputMode = 'decimal';
+        inp.step = '0.1';
+        inp.min = '0';
+        inp.max = '42';
+        inp.className = 'km-input';
+        const saved = localStorage.getItem('km:' + d.key);
+        inp.value = saved !== null ? saved : '';
+        inp.placeholder = String(d.target);
+        inp.setAttribute('aria-label', `km for ${shortDate(d.date)}`);
+        inp.addEventListener('change', () => {
+          const val = inp.value.trim();
+          if (val === '') {
+            localStorage.removeItem('km:' + d.key);
+          } else {
+            localStorage.setItem('km:' + d.key, val);
+            if (parseFloat(val) > 0 && !isDone(d.key)) {
+              localStorage.setItem('done:' + d.key, '1');
+            }
+          }
+          renderHero();
+          renderChart();
+          renderWeek();
+        });
+        const unit = document.createElement('span');
+        unit.className = 'km-unit';
+        unit.textContent = 'km';
+        kmBox.appendChild(inp);
+        kmBox.appendChild(unit);
+      } else {
+        const u = document.createElement('span');
+        u.className = 'km-unit';
+        u.textContent = d.kind === 'walk' ? 'walk' : 'rest';
+        kmBox.appendChild(u);
+      }
+
+      row.appendChild(hit);
+      row.appendChild(info);
+      row.appendChild(kmBox);
+      list.appendChild(row);
+    }
+  }
+
+  function renderFood() {
+    const picker = document.getElementById('foodDate');
+    picker.value = currentFoodDate;
+    const list = document.getElementById('foodList');
+    list.innerHTML = '';
+    let count = 0;
+    for (const item of FOOD_ITEMS) {
+      const checked = foodChecked(currentFoodDate, item.id);
+      if (checked) count++;
+      const row = document.createElement('div');
+      row.className = 'food-row';
+      const hit = document.createElement('button');
+      hit.type = 'button';
+      hit.className = 'check-hit';
+      hit.setAttribute('aria-label', item.title);
+      const box = document.createElement('span');
+      box.className = 'check-btn' + (checked ? ' done' : '');
+      if (checked) box.innerHTML = checkSvg();
+      hit.appendChild(box);
+
+      const text = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'food-title';
+      title.textContent = item.title;
+      const sub = document.createElement('div');
+      sub.className = 'food-sub';
+      sub.textContent = item.sub;
+      text.appendChild(title);
+      text.appendChild(sub);
+
+      row.appendChild(hit);
+      row.appendChild(text);
+      row.addEventListener('click', () => {
+        const next = !foodChecked(currentFoodDate, item.id);
+        localStorage.setItem(`food:${currentFoodDate}:${item.id}`, next ? '1' : '0');
+        renderFood();
+      });
+      list.appendChild(row);
+    }
+    document.getElementById('foodScore').textContent = `${count} / ${FOOD_ITEMS.length} checked`;
+  }
+
+  function renderChart() {
+    const chart = document.getElementById('weekChart');
+    chart.innerHTML = '';
+    for (let w = 1; w <= 17; w++) {
+      const days = DAYS.filter(d => d.week === w);
+      let logged = 0, target = 0;
+      for (const d of days) {
+        target += d.target;
+        if (isDone(d.key)) logged += getKm(d);
+      }
+      const pct = target ? Math.min(100, Math.round((logged / target) * 100)) : 0;
+      const col = document.createElement('div');
+      col.className = 'chart-col' + (w === currentWeek ? ' selected' : '');
+      const track = document.createElement('div');
+      track.className = 'chart-track';
+      const fill = document.createElement('div');
+      fill.className = 'chart-fill';
+      fill.style.height = pct + '%';
+      track.appendChild(fill);
+      const lbl = document.createElement('div');
+      lbl.className = 'chart-lbl';
+      lbl.textContent = w;
+      col.appendChild(track);
+      col.appendChild(lbl);
+      col.addEventListener('click', () => {
+        currentWeek = w;
+        sessionStorage.setItem('rt:week', String(w));
+        setTab('runs');
+        renderAll();
+      });
+      chart.appendChild(col);
+    }
+  }
+
+  function setTab(t) {
+    currentTab = t;
+    sessionStorage.setItem('rt:tab', t);
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === t);
+    });
+    document.getElementById('tab-runs').classList.toggle('hidden', t !== 'runs');
+    document.getElementById('tab-food').classList.toggle('hidden', t !== 'food');
+    document.getElementById('tab-overview').classList.toggle('hidden', t !== 'overview');
+  }
+
+  function renderAll() {
+    renderHero();
+    renderWeek();
+    renderFood();
+    renderChart();
+  }
+
+  document.getElementById('prevWeek').addEventListener('click', () => {
+    if (currentWeek > 1) {
+      currentWeek--;
+      sessionStorage.setItem('rt:week', String(currentWeek));
+      renderAll();
+    }
+  });
+  document.getElementById('nextWeek').addEventListener('click', () => {
+    if (currentWeek < 17) {
+      currentWeek++;
+      sessionStorage.setItem('rt:week', String(currentWeek));
+      renderAll();
+    }
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.addEventListener('click', () => setTab(b.dataset.tab));
+  });
+  document.getElementById('foodDate').addEventListener('change', (e) => {
+    if (e.target.value) {
+      currentFoodDate = e.target.value;
+      sessionStorage.setItem('rt:foodDate', currentFoodDate);
+      renderFood();
+    }
+  });
+
+  const now = new Date();
+  const nowStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  document.getElementById('todayLabel').textContent = iso(now) < '2027-01-01' ? 'Starts Fri, Jan 1, 2027' : nowStr;
+
+  setTab(currentTab);
+  renderAll();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
