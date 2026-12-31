@@ -4,8 +4,8 @@
   "description": "Daily 17-week running and nutrition tracker starting Jan 1, 2027.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#101114",
-  "theme_color": "#14181F",
+  "background_color": "#A92A12",
+  "theme_color": "#D03A1D",
   "orientation": "portrait",
   "icons": [
     {

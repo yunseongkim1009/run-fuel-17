@@ -9,7 +9,9 @@ A standalone, offline-capable daily running and nutrition tracker for a 17-week 
 | `index.html` | The whole app (UI + logic) |
 | `manifest.json` | PWA metadata (name, colors, icon, standalone display) |
 | `sw.js` | Service worker — caches the app shell for offline use |
-| `icon.svg` | App icon / home-screen icon |
+| `icon.svg` | App icon |
+| `icon-180.png` | iPhone home-screen icon (iOS does not accept SVG here); re-render it if `icon.svg` changes |
+| `archivo.woff2` | Archivo typeface, trimmed to Latin characters and self-hosted so it works offline (licence in `archivo-LICENSE.txt`) |
 
 ## Deploy (free, HTTPS)
 
@@ -33,4 +35,4 @@ Netlify, Cloudflare Pages, or any static host that serves the repo at the domain
 
 ## Updating
 
-After changing any file, bump `CACHE` in `sw.js` (e.g. `run-fuel-v1` → `run-fuel-v2`) so installed copies pick up the new version on next launch.
+After changing any file, bump `CACHE` in `sw.js` (e.g. `run-fuel-v2` → `run-fuel-v3`) so installed copies pick up the new version on next launch.

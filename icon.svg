@@ -1,12 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#1D4ED8"/>
+    <linearGradient id="bg" x1="0" y1="0" x2=".2" y2="1">
+      <stop offset="0" stop-color="#DB4022"/>
+      <stop offset="1" stop-color="#A92A12"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <circle cx="256" cy="256" r="142" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="26"/>
-  <path d="M256 114 A142 142 0 1 1 132 325" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
-  <text x="256" y="290" font-family="system-ui, -apple-system, sans-serif" font-size="136" font-weight="800" fill="#FFFFFF" text-anchor="middle">17</text>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g fill="none" stroke-width="34" stroke-linecap="round">
+    <g stroke="#FFF" stroke-opacity=".2">
+      <rect x="82" y="136" width="348" height="240" rx="120"/>
+      <rect x="126" y="180" width="260" height="152" rx="76"/>
+    </g>
+    <path stroke="#FFF" d="M256 376H310A120 120 0 0 0 310 136H202A120 120 0 0 0 82 256"/>
+    <path stroke="#FFD84D" d="M256 332H310A76 76 0 0 0 310 180H256"/>
+  </g>
 </svg>
